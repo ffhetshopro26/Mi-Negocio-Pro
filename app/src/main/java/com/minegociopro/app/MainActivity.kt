@@ -1,3 +1,4 @@
+cat > app/src/main/java/com/minegociopro/app/MainActivity.kt <<'EOF'
 package com.minegociopro.app
 
 import android.app.Activity
@@ -6,12 +7,17 @@ import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.*
+import android.text.InputType
 
 class MainActivity : Activity() {
 
     private var ventas = 0.0
     private var gastos = 0.0
     private lateinit var resumen: TextView
+
+    private fun dp(valor: Int): Int {
+        return (valor * resources.displayMetrics.density).toInt()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,11 +32,12 @@ class MainActivity : Activity() {
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 35, 24, 24)
+            setPadding(dp(24), dp(28), dp(24), dp(24))
             setBackgroundColor(fondo)
         }
 
         val scroll = ScrollView(this)
+
         val contenido = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
@@ -40,6 +47,7 @@ class MainActivity : Activity() {
             textSize = 27f
             setTextColor(blanco)
             gravity = Gravity.CENTER
+            setPadding(0, dp(8), 0, dp(8))
         }
 
         val subtitulo = TextView(this).apply {
@@ -47,13 +55,14 @@ class MainActivity : Activity() {
             textSize = 15f
             setTextColor(verde)
             gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(18))
         }
 
         resumen = TextView(this).apply {
             textSize = 19f
             setTextColor(blanco)
             gravity = Gravity.CENTER
-            setPadding(12, 30, 12, 30)
+            setPadding(dp(12), dp(24), dp(12), dp(24))
             setBackgroundColor(Color.rgb(25, 39, 59))
         }
 
@@ -65,13 +74,19 @@ class MainActivity : Activity() {
             registrar("venta")
         }
 
-        agregarBoton(contenido, "－ REGISTRAR GASTO",
-            Color.rgb(210, 90, 75)) {
+        agregarBoton(
+            contenido,
+            "－ REGISTRAR GASTO",
+            Color.rgb(210, 90, 75)
+        ) {
             registrar("gasto")
         }
 
-        agregarBoton(contenido, "🧮 CALCULADORA DE GANANCIAS",
-            Color.rgb(45, 90, 150)) {
+        agregarBoton(
+            contenido,
+            "🧮 CALCULADORA DE GANANCIAS",
+            Color.rgb(45, 90, 150)
+        ) {
             calculadora()
         }
 
@@ -79,6 +94,7 @@ class MainActivity : Activity() {
 
         scroll.addView(contenido)
         layout.addView(scroll)
+
         setContentView(layout)
     }
 
@@ -90,38 +106,54 @@ class MainActivity : Activity() {
     ) {
         val boton = Button(this).apply {
             text = texto
-            textSize = 15f
+            textSize = 14f
             setTextColor(Color.WHITE)
             setBackgroundColor(color)
+            gravity = Gravity.CENTER
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            minHeight = dp(64)
             setOnClickListener { accion() }
         }
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            65
+            dp(64)
         )
-        params.setMargins(0, 14, 0, 0)
+
+        params.setMargins(0, dp(14), 0, 0)
+
         layout.addView(boton, params)
     }
 
     private fun registrar(tipo: String) {
+
         val entrada = EditText(this).apply {
             hint = "Cantidad en Q"
-            inputType = 8194
+            inputType = InputType.TYPE_CLASS_NUMBER or
+                InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
 
         AlertDialog.Builder(this)
-            .setTitle(if (tipo == "venta") "Registrar venta" else "Registrar gasto")
+            .setTitle(
+                if (tipo == "venta") "Registrar venta"
+                else "Registrar gasto"
+            )
             .setView(entrada)
             .setPositiveButton("Guardar") { _, _ ->
+
                 val cantidad = entrada.text.toString().toDoubleOrNull()
 
                 if (cantidad != null && cantidad > 0) {
-                    if (tipo == "venta") ventas += cantidad
-                    else gastos += cantidad
+
+                    if (tipo == "venta") {
+                        ventas += cantidad
+                    } else {
+                        gastos += cantidad
+                    }
 
                     guardar()
                     actualizarResumen()
+
                 } else {
                     Toast.makeText(
                         this,
@@ -143,6 +175,7 @@ class MainActivity : Activity() {
     }
 
     private fun actualizarResumen() {
+
         val ganancia = ventas - gastos
 
         resumen.text = """
@@ -157,6 +190,7 @@ class MainActivity : Activity() {
     }
 
     private fun calculadora() {
+
         AlertDialog.Builder(this)
             .setTitle("Calculadora de ganancias")
             .setMessage(
@@ -168,3 +202,4 @@ class MainActivity : Activity() {
             .show()
     }
 }
+EOF
